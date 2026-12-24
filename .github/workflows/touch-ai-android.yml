@@ -10,7 +10,7 @@ permissions:
 
 concurrency:
   group: touch-ai-android-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   initialize:
@@ -58,7 +58,7 @@ jobs:
       - run: yarn install --frozen-lockfile --non-interactive
       - run: yarn lint
       - run: yarn typecheck
-      - run: yarn test --runInBand
+      - run: yarn test --runInBand --testPathIgnorePatterns='scripts/__tests__/(release-plus-mode|ios-llama-metal)\.test\.js$'
 
   apk:
     needs: initialize

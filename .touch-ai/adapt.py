@@ -31,7 +31,6 @@ locale = ROOT / 'src/locales/en.json'
 text = locale.read_text().replace('"brand": "PocketPal"', '"brand": "Touch AI"').replace('"eyebrow": "Welcome to PocketPal"', '"eyebrow": "Welcome to Touch AI"')
 locale.write_text(text)
 # Use upstream's documented ungated source-build path for voice and local API.
-replace('babel.config.js', "    const plusStoreGate =\n      process.env.PLUS_STORE_GATE === 'true' ||\n      (isE2E && process.env.PLUS_STORE_GATE !== 'false');", "    const plusStoreGate = false; // Touch AI includes the upstream source-build features.")
 env = '''FIREBASE_FUNCTIONS_URL=
 APPCHECK_DEBUG_TOKEN_ANDROID=
 APPCHECK_DEBUG_TOKEN_IOS=

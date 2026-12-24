@@ -36,3 +36,6 @@ Personal offline chat and coding assistance on Matthew's Galaxy S26 Ultra, with 
 - Measure memory/speed with the language model and voice models loaded together.
 
 Do not mark device checks complete from mocked unit tests or a successful compile alone.
+
+## Test scope
+Upstream publishing-workflow tests (`release-plus-mode` and `ios-llama-metal`) are excluded because this fork replaces upstream publishing workflows with its own Android workflow. Application tests remain enabled. The APK job verifies the compiled bundle has no Plus store gate.
