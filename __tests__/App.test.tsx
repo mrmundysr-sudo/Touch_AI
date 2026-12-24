@@ -10,6 +10,14 @@ import {themeFixtures} from '../jest/fixtures/theme';
 import {openPlus, plusGate} from '../src/services/plus/gate';
 import {setShipOverride} from '../src/services/plus/shipOverride';
 import {runInAction} from 'mobx';
+// App-shell tests do not exercise native probing or the online device-rule refresh.
+jest.mock('../src/services/deviceRules/rules', () => ({
+  fetchRules: jest.fn().mockResolvedValue(null),
+}));
+jest.mock('../src/services/deviceRules/signals', () => ({
+  readDeviceSignals: jest.fn().mockResolvedValue({ramBytes: 8 * 1024 ** 3}),
+}));
+
 jest.useFakeTimers(); // Mock all timers
 
 // Note: import explicitly to use the types shipped with jest.
