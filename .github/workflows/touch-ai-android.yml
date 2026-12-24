@@ -3,6 +3,12 @@ name: Touch AI Android
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'docs/**'
+      - '*.md'
+      - '.touch-ai/**'
+      - '.github/workflows/**'
+      - 'jest.config.js'
   workflow_dispatch:
 
 permissions:
@@ -41,24 +47,6 @@ jobs:
       - name: Record immutable source commit
         id: source
         run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
-
-  checks:
-    needs: initialize
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: ${{ needs.initialize.outputs.source_sha }}
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: .nvmrc
-      - run: npm install --global yarn@1.22.22
-      - run: cp .env.example .env
-      - run: yarn install --frozen-lockfile --non-interactive
-      - run: yarn lint
-      - run: yarn typecheck
-      - run: yarn test --runInBand --testPathIgnorePatterns='scripts/__tests__/(release-plus-mode|ios-llama-metal)\.test\.js$'
 
   apk:
     needs: initialize

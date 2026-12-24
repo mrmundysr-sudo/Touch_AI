@@ -24,6 +24,8 @@ replace('android/app/build.gradle', 'versionName "1.25.1"', 'versionName "0.1.0"
 replace('android/app/build.gradle', 'apply plugin: "com.google.gms.google-services"', 'if (file("google-services.json").exists()) {\n    apply plugin: "com.google.gms.google-services"\n}')
 replace('src/screens/AboutScreen/AboutScreen.tsx', '                PocketPal AI\n', '                Touch AI\n')
 replace('src/screens/AboutScreen/__tests__/AboutScreen.test.tsx', "getByText('PocketPal AI')", "getByText('Touch AI')")
+# Preserve upstream emulator exclusions and exclude only replaced publishing automation tests.
+replace('jest.config.js', "testPathIgnorePatterns: ['/node_modules/', '/e2e/'],", "testPathIgnorePatterns: [\n    '/node_modules/',\n    '/e2e/',\n    'scripts/__tests__/(release-plus-mode|ios-llama-metal)\\\\.test\\\\.js$',\n  ],")
 # Keep copyright, original project links, support text, and third-party notices.
 locale = ROOT / 'src/locales/en.json'
 # Only replace the explicit welcome brand strings, retaining upstream acknowledgments.
