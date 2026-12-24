@@ -9,6 +9,8 @@ on:
       - '.touch-ai/**'
       - '.github/workflows/**'
       - 'jest.config.js'
+      - '**/__tests__/**'
+      - '**/*.test.*'
   workflow_dispatch:
 
 permissions:

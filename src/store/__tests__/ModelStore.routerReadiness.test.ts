@@ -6,6 +6,14 @@ import {streamChatCompletion} from '../../api/openai';
 import type {ServerType} from '../../utils/serverTypes';
 import {RemoteModelRequestWithdrawnError} from '../../utils/errors';
 
+// These suites exercise routing/UI structure; native device probing is covered separately.
+jest.mock('../../services/deviceRules/rules', () => ({
+  fetchRules: jest.fn().mockResolvedValue(null),
+}));
+jest.mock('../../services/deviceRules/signals', () => ({
+  readDeviceSignals: jest.fn().mockResolvedValue({ramBytes: 8 * 1024 ** 3}),
+}));
+
 jest.mock('../ServerStore', () => ({
   serverStore: {
     getApiKey: jest.fn().mockResolvedValue(undefined),

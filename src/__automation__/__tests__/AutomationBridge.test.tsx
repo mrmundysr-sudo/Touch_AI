@@ -3,6 +3,14 @@ import {render} from '@testing-library/react-native';
 
 import {AutomationBridge} from '../AutomationBridge';
 
+// These suites exercise routing/UI structure; native device probing is covered separately.
+jest.mock('../../services/deviceRules/rules', () => ({
+  fetchRules: jest.fn().mockResolvedValue(null),
+}));
+jest.mock('../../services/deviceRules/signals', () => ({
+  readDeviceSignals: jest.fn().mockResolvedValue({ramBytes: 8 * 1024 ** 3}),
+}));
+
 describe('AutomationBridge', () => {
   const origE2E = (global as any).__E2E__;
 

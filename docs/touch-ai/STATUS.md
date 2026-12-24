@@ -13,7 +13,7 @@ Personal offline chat and coding assistance on Matthew's Galaxy S26 Ultra, with 
 
 ## Unverified until CI/device results exist
 - APK compilation, installation and startup.
-- All lint, typecheck and unit-test checks.
+- GitHub coverage/check workflow result (local application tests passed; see validation below).
 - S26 Ultra CPU/GPU/NPU performance and temperature.
 - Specific DeepSeek/Qwen 4B community model chat template and quality.
 - Whisper and speech model downloads, full offline conversation, Bluetooth and interruption handling.
@@ -39,3 +39,12 @@ Do not mark device checks complete from mocked unit tests or a successful compil
 
 ## Test scope
 Upstream publishing-workflow tests (`release-plus-mode` and `ios-llama-metal`) are excluded because this fork replaces upstream publishing workflows with its own Android workflow. Application tests remain enabled. The APK job verifies the compiled bundle has no Plus store gate.
+
+## Local validation on 2026-12-24
+- ESLint: passed, 0 errors, 49 inherited warnings.
+- TypeScript: passed.
+- Application assertions: 474 suites passed; 10,749 tests passed; 2 skipped. The first full run exited nonzero due to late native-device imports in two suites; their native probes are now mocked and a clean run is pending. Run with `yarn test --runInBand --coverage=false --silent` after preserving the emulator exclusions.
+- Focused About, Plus source gate, Supertonic, local API, ASR, Whisper and hands-free suites: 276 tests passed (included in the full total).
+- Android identity/source-build Babel configuration and XML parsing: passed.
+- Locale integrity and adaptation-script syntax: passed.
+- No handset or emulator execution has been performed; mocked tests do not verify actual audio/model inference.
