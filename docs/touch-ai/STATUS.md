@@ -43,7 +43,7 @@ Upstream publishing-workflow tests (`release-plus-mode` and `ios-llama-metal`) a
 ## Local validation on 2026-12-24
 - ESLint: passed, 0 errors, 49 inherited warnings.
 - TypeScript: passed.
-- Application assertions: 474 suites passed; 10,749 tests passed; 2 skipped. The first full run exited nonzero due to late native-device imports in two suites; their native probes are now mocked and a clean run is pending. Run with `yarn test --runInBand --coverage=false --silent` after preserving the emulator exclusions.
+- Application unit tests: clean exit 0; 474 suites passed; 10,749 tests passed; 2 skipped; 310 snapshots passed. Three unrelated startup suites now mock their device-rule network/probing boundaries to prevent late imports after teardown. Run with `yarn test --runInBand --coverage=false --silent` after preserving the emulator exclusions.
 - Focused About, Plus source gate, Supertonic, local API, ASR, Whisper and hands-free suites: 276 tests passed (included in the full total).
 - Android identity/source-build Babel configuration and XML parsing: passed.
 - Locale integrity and adaptation-script syntax: passed.
