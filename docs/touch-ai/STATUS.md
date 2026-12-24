@@ -1,0 +1,38 @@
+# Touch AI project status
+
+## Goal
+Personal offline chat and coding assistance on Matthew's Galaxy S26 Ultra, with Whisper listening, neural spoken replies, hands-free conversation and optional local API access.
+
+## Initial adaptation
+- Pinned PocketPal source, retaining MIT license and attribution.
+- Touch AI display name and separate Android application ID.
+- Source-build Plus features included; no purchase required.
+- PalsHub and sign-in disabled through build configuration.
+- Firebase Google Services plugin optional when no configuration exists.
+- Android build/check workflow and setup instructions.
+
+## Unverified until CI/device results exist
+- APK compilation, installation and startup.
+- All lint, typecheck and unit-test checks.
+- S26 Ultra CPU/GPU/NPU performance and temperature.
+- Specific DeepSeek/Qwen 4B community model chat template and quality.
+- Whisper and speech model downloads, full offline conversation, Bluetooth and interruption handling.
+- Supertonic's model license and UI acceptance flow for this distribution.
+
+## Not implemented
+- Touch Reader custom voice/profile import.
+- Touch-specific icon and full visual redesign.
+- Production release signing and Play Store distribution.
+- Removal of every optional upstream online integration.
+
+## Device acceptance checklist
+- Install alongside PocketPal without replacing either app.
+- Download/load/unload a model; send a coding question and copy formatted code.
+- Download Whisper and Supertonic; hold a multi-turn voice conversation.
+- Repeat after airplane mode and a cold launch; verify no fallback to a cloud service.
+- Test stop, interrupt, background/resume, Bluetooth and microphone permissions.
+- Confirm hands-free and API server features are usable without purchase.
+- Confirm API server defaults and authentication before any network exposure.
+- Measure memory/speed with the language model and voice models loaded together.
+
+Do not mark device checks complete from mocked unit tests or a successful compile alone.

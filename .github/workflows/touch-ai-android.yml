@@ -1,0 +1,104 @@
+name: Touch AI Android
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: touch-ai-android-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  initialize:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      source_sha: ${{ steps.source.outputs.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import pinned upstream source once
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ ! -f package.json ]; then
+            git init "$RUNNER_TEMP/pocketpal"
+            git -C "$RUNNER_TEMP/pocketpal" remote add origin https://github.com/a-ghorbani/pocketpal-ai.git
+            git -C "$RUNNER_TEMP/pocketpal" fetch --depth=1 origin ae0e943826e4fb50248a78fab2707c66bf660ac5
+            git -C "$RUNNER_TEMP/pocketpal" checkout --detach FETCH_HEAD
+            rsync -a --exclude='.git' --exclude='.github/workflows' "$RUNNER_TEMP/pocketpal/" ./
+            python3 .touch-ai/adapt.py
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add .
+            git commit -m 'feat: import pinned PocketPal and configure Touch AI Android'
+            git push origin HEAD:main
+          fi
+      - name: Record immutable source commit
+        id: source
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+
+  checks:
+    needs: initialize
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.initialize.outputs.source_sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - run: npm install --global yarn@1.22.22
+      - run: cp .env.example .env
+      - run: yarn install --frozen-lockfile --non-interactive
+      - run: yarn lint
+      - run: yarn typecheck
+      - run: yarn test --runInBand
+
+  apk:
+    needs: initialize
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      PLUS_STORE_GATE: 'false'
+      ORG_GRADLE_PROJECT_rnllamaBuildFromSource: 'true'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.initialize.outputs.source_sha }}
+      - name: Free space for native build
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android/sdk/system-images
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: npm install --global yarn@1.22.22
+      - run: cp .env.example .env
+      - run: yarn install --frozen-lockfile --non-interactive
+      - name: Restore native Markdown assets
+        run: INIT_CWD="$GITHUB_WORKSPACE" node node_modules/react-native-enriched-markdown/postinstall.mjs
+      - name: Set native backend variants
+        run: echo "ORG_GRADLE_PROJECT_rnllamaVariants=$(node scripts/verify-android-payload.js --print-variants)" >> "$GITHUB_ENV"
+      - uses: ./.github/actions/setup-hexagon-sdk
+      - uses: ./.github/actions/setup-ccache
+      - name: Build standalone S26 Ultra APK
+        working-directory: android
+        run: ./gradlew assembleProdRelease -PreactNativeArchitectures=arm64-v8a --no-daemon
+      - name: Verify source-build voice/API features
+        run: bash scripts/verify-plus-gate.sh android/app/build/outputs/apk/prod/release/app-prod-release.apk --ungated
+      - name: Name test APK
+        run: cp android/app/build/outputs/apk/prod/release/app-prod-release.apk Touch-AI-0.1.0-arm64.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Touch-AI-Android
+          path: Touch-AI-0.1.0-arm64.apk
+          if-no-files-found: error
+          retention-days: 14
