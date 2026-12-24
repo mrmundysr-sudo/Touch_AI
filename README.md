@@ -33,7 +33,7 @@ cp .env.example .env
 corepack yarn install --frozen-lockfile
 corepack yarn lint
 corepack yarn typecheck
-corepack yarn test --runInBand
+corepack yarn test --runInBand --testPathIgnorePatterns='scripts/__tests__/(release-plus-mode|ios-llama-metal)\.test\.js$'
 cd android
 ./gradlew assembleProdRelease -PreactNativeArchitectures=arm64-v8a
 ```

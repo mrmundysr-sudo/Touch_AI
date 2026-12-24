@@ -7,11 +7,10 @@ ROOT = Path(__file__).resolve().parents[1]
 def replace(path, old, new):
     target = ROOT / path
     text = target.read_text()
-    if new in text:
-        return
-    if old not in text:
+    if old in text:
+        target.write_text(text.replace(old, new))
+    elif new not in text:
         raise SystemExit(f'Upstream changed: expected text missing in {path}')
-    target.write_text(text.replace(old, new))
 
 app = ROOT / 'app.json'
 data = json.loads(app.read_text())
