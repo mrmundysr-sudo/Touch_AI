@@ -1,0 +1,39 @@
+name: Publish startup diagnostic
+
+on:
+  workflow_run:
+    workflows: ['Touch AI Startup Diagnostic']
+    types: [completed]
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_branch == 'main' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Publish verified diagnostic APK as a prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          BUILD_RUN: ${{ github.event.workflow_run.id }}
+          BUILD_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+        run: |
+          set -euo pipefail
+          tag="touch-ai-test-$BUILD_RUN-$BUILD_ATTEMPT"
+          apk="Touch-AI-0.1.1-Startup-Diagnostic.apk"
+          gh release view "$tag" --json assets --jq '.assets[].name' | grep -Fx "$apk"
+          cat > "$RUNNER_TEMP/diagnostic-notes.md" <<'NOTES'
+          Phone-only startup diagnostic for the S26 Ultra. This is not a confirmed fix.
+          Download and install Touch-AI-0.1.1-Startup-Diagnostic.apk as an update.
+          Tap Start Touch AI. If it closes, reopen Touch AI, tap Copy report, and paste the report into the support chat.
+          Reports stay on the phone until you choose to copy and share them. No automatic report upload.
+          Compilation, native package checks and targeted crash-capture tests passed. Actual phone startup and diagnostic capture still need testing.
+          Includes PocketPal MIT attribution. Test signed; models and voices are separate downloads.
+          NOTES
+          gh release edit "$tag" --draft=false --prerelease --latest=false --notes-file "$RUNNER_TEMP/diagnostic-notes.md"
+          echo "https://github.com/$GH_REPO/releases/download/$tag/$apk" >> "$GITHUB_STEP_SUMMARY"
