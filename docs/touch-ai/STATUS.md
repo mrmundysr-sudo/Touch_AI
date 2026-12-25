@@ -51,3 +51,6 @@ Upstream publishing-workflow tests (`release-plus-mode` and `ios-llama-metal`) a
 
 ## GitHub validation
 The corrected checks workflow passed lint, type checking, all 474 unit suites (10,749 passed tests; 2 skipped), and all 310 snapshots. Coverage: 86.14% statements, 82.57% branches, 83.29% functions, 86.10% lines. Native APK compilation remains pending. Future APK artifacts include the upstream license, and native build logs are retained separately.
+
+## Native build configuration
+The initial broad native build reached its 90-minute time limit during native compilation/linking; its log contained compiler warnings and no reported source compilation error before cancellation. A focused S26 build is in progress with a generic fallback plus the combined accelerated backend, ARM64-only APK packaging, license inclusion and retained build logs. The focused workflow is now the default for application changes; the broader workflow is available manually with a larger limit. No APK or device execution has yet been verified.

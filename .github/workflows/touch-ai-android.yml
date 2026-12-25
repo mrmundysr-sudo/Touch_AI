@@ -1,16 +1,6 @@
 name: Touch AI Android
 
 on:
-  push:
-    branches: [main]
-    paths-ignore:
-      - 'docs/**'
-      - '*.md'
-      - '.touch-ai/**'
-      - '.github/workflows/**'
-      - 'jest.config.js'
-      - '**/__tests__/**'
-      - '**/*.test.*'
   workflow_dispatch:
 
 permissions:
@@ -53,7 +43,7 @@ jobs:
   apk:
     needs: initialize
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 180
     env:
       PLUS_STORE_GATE: 'false'
       ORG_GRADLE_PROJECT_rnllamaBuildFromSource: 'true'

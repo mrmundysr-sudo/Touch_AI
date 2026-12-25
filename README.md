@@ -14,7 +14,7 @@ Android app ID: `com.mundymorning.touchai`. It installs separately from PocketPa
 
 ## Install a test build
 
-Open Actions → Touch AI Android → a successful run → download the `Touch-AI-Android` artifact and extract the APK. This is a sideloadable test build signed with the upstream debug test key, not a Play Store release. Do not use this key for public production distribution. Models are downloaded separately, not bundled.
+Open Actions → Touch AI S26 → a successful run → download the `Touch-AI-S26` artifact and extract the APK. This is a sideloadable test build signed with the upstream debug test key, not a Play Store release. Do not use this key for public production distribution. Models are downloaded separately, not bundled.
 
 1. Download a compatible 4B Q4 GGUF model in Models and load it. The previously discussed community DeepSeek/Qwen model is a candidate, not a verified recommendation.
 2. Download an English Whisper model in voice settings (start with a small model).
@@ -45,3 +45,7 @@ The checked-in workflow imports pinned upstream source once and builds the APK. 
 This is an initial adaptation, not a verified phone release. CI status is authoritative for build/check results. Device-level performance, model compatibility, microphone behavior, interruptions and offline operation must be tested on the S26 Ultra. Touch Reader custom voice profiles/import are not implemented; its app-private downloaded files are not shared automatically. Upstream's Supertonic support is retained rather than duplicating Touch Reader's Kotlin engine in React Native.
 
 See [project status](docs/touch-ai/STATUS.md) and [upstream documentation](UPSTREAM_README.md). Keep all upstream notices; model licenses apply separately.
+
+## Phone-focused native build
+
+The default APK workflow targets the Galaxy S26 Ultra with ARM64 libraries, a generic CPU fallback, and the combined accelerated backend. Application features are unchanged. The broader multi-backend Android workflow is manual-only; its initial 90-minute run exhausted the build limit while compiling/linking the additional variants. The S26 workflow verifies its native library payload and the absence of the Plus purchase gate. Models and voices remain separate downloads.

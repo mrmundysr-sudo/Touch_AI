@@ -3,7 +3,18 @@ name: Touch AI S26
 on:
   push:
     branches: [main]
-    paths: ['.github/workflows/touch-ai-s26.yml']
+    paths:
+      - '.github/workflows/touch-ai-s26.yml'
+      - 'App.tsx'
+      - 'app.json'
+      - 'src/**'
+      - 'android/**'
+      - 'patches/**'
+      - 'package.json'
+      - 'yarn.lock'
+      - '.env.example'
+      - '!src/**/__tests__/**'
+      - '!src/**/*.test.*'
   workflow_dispatch:
 
 permissions:
