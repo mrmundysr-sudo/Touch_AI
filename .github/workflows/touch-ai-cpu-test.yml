@@ -20,6 +20,8 @@ jobs:
     env:
       PLUS_STORE_GATE: 'false'
       ORG_GRADLE_PROJECT_rnllamaBuildFromSource: 'true'
+      CMAKE_C_COMPILER_LAUNCHER: ccache
+      CMAKE_CXX_COMPILER_LAUNCHER: ccache
     steps:
       - uses: actions/checkout@v4
         with:
@@ -58,6 +60,9 @@ jobs:
               raise SystemExit('Expected upstream ABI configuration missing')
           path.write_text(text.replace(old, 'abiFilters "arm64-v8a"'))
           PYCODE
+      - name: Test startup crash capture
+        working-directory: android
+        run: ./gradlew testProdReleaseUnitTest -Pandroid.onlyEnableUnitTestForTheTestedBuildType=false -PreactNativeArchitectures=arm64-v8a --tests com.pocketpal.StartupDiagnosticsTest --no-daemon
       - name: Build standalone S26 Ultra APK
         working-directory: android
         run: |
@@ -68,9 +73,6 @@ jobs:
             tail -160 android-build.log
             exit "$result"
           fi
-      - name: Test startup crash capture
-        working-directory: android
-        run: ./gradlew testProdReleaseUnitTest -PreactNativeArchitectures=arm64-v8a --tests com.pocketpal.StartupDiagnosticsTest --no-daemon
       - name: Verify source-build voice/API features
         run: bash scripts/verify-plus-gate.sh android/app/build/outputs/apk/prod/release/app-prod-release.apk --ungated
       - name: Verify ARM64 CPU libraries
