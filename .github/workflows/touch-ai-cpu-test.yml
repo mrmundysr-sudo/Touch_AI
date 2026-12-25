@@ -1,4 +1,4 @@
-name: Touch AI CPU Test
+name: Touch AI Startup Diagnostic
 
 on:
   push:
@@ -30,7 +30,7 @@ jobs:
         uses: ./.github/actions/test-release
         with:
           phase: prepare
-          profile: CPU Test
+          profile: CPU Startup Diagnostic
           token: ${{ github.token }}
       - uses: actions/setup-node@v4
         with:
@@ -68,6 +68,9 @@ jobs:
             tail -160 android-build.log
             exit "$result"
           fi
+      - name: Test startup crash capture
+        working-directory: android
+        run: ./gradlew testProdReleaseUnitTest -PreactNativeArchitectures=arm64-v8a --tests com.pocketpal.StartupDiagnosticsTest --no-daemon
       - name: Verify source-build voice/API features
         run: bash scripts/verify-plus-gate.sh android/app/build/outputs/apk/prod/release/app-prod-release.apk --ungated
       - name: Verify ARM64 CPU libraries
@@ -86,13 +89,13 @@ jobs:
           print('ARM64 CPU payload present.')
           PYCODE
       - name: Name test APK
-        run: cp android/app/build/outputs/apk/prod/release/app-prod-release.apk Touch-AI-0.1.0-CPU-Test.apk
+        run: cp android/app/build/outputs/apk/prod/release/app-prod-release.apk Touch-AI-0.1.1-Startup-Diagnostic.apk
       - name: Attach verified private test package
         uses: ./.github/actions/test-release
         with:
           phase: upload
-          profile: CPU Test
-          apk: Touch-AI-0.1.0-CPU-Test.apk
+          profile: CPU Startup Diagnostic
+          apk: Touch-AI-0.1.1-Startup-Diagnostic.apk
           token: ${{ github.token }}
       - name: Preserve native build log
         if: always()
@@ -100,5 +103,5 @@ jobs:
         uses: ./.github/actions/test-release
         with:
           phase: log
-          profile: CPU Test
+          profile: CPU Startup Diagnostic
           token: ${{ github.token }}

@@ -26,6 +26,8 @@ concurrency:
 
 jobs:
   apk:
+    # Diagnose the startup failure with the CPU profile before more accelerated builds.
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     timeout-minutes: 180
     env:

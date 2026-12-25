@@ -32,7 +32,7 @@ runs:
         A verified ZIP package will be attached after compilation and package checks.
         Models and voices are downloaded separately.
         NOTES
-        gh release create "$tag" LICENSE --repo "$GITHUB_REPOSITORY" --draft --latest=false --target "$source_sha" --title "Touch AI 0.1.0 - $PROFILE" --notes-file "$RUNNER_TEMP/touch-ai-pending.md"
+        gh release create "$tag" LICENSE --repo "$GITHUB_REPOSITORY" --draft --latest=false --target "$source_sha" --title "Touch AI 0.1.1 - $PROFILE" --notes-file "$RUNNER_TEMP/touch-ai-pending.md"
         echo "TOUCH_AI_RELEASE_TAG=$tag" >> "$GITHUB_ENV"
         gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json url --jq .url >> "$GITHUB_STEP_SUMMARY"
     - name: Attach verified test package
@@ -57,13 +57,15 @@ runs:
         print(f'Packaged {package.name}: {package.stat().st_size} bytes')
         PY
         package="${APK_PATH%.apk}.zip"
-        gh release upload "$TOUCH_AI_RELEASE_TAG" "$package" --repo "$GITHUB_REPOSITORY"
+        gh release upload "$TOUCH_AI_RELEASE_TAG" "$package" "$APK_PATH" --repo "$GITHUB_REPOSITORY"
         cat > "$RUNNER_TEMP/touch-ai-ready.md" <<'NOTES'
         Private Android test package. Compilation, source-build feature gate and native-library checks passed.
         Download the ZIP asset, extract it, and install the APK on the S26 Ultra.
         Models and voices are separate downloads. The build profile is shown in the title.
-        Includes local chat/coding assistance, Whisper support, neural voices, hands-free conversation and local API support.
-        Device-level model inference and audio behavior still need testing. This is a test-signed build.
+        Startup diagnostic build: tap Start Touch AI. If it crashes, reopen the app and tap Copy report.
+        This build captures startup failures; the original crash has not yet been diagnosed or fixed.
+        Reports remain local unless the tester copies and shares them.
+        Device startup, model inference and audio behavior still need testing. This is a test-signed build.
         PocketPal copyright and MIT license are included in the package. Touch Reader custom voice import is not implemented.
         NOTES
         gh release edit "$TOUCH_AI_RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --draft --notes-file "$RUNNER_TEMP/touch-ai-ready.md"

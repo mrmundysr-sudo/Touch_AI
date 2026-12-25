@@ -1,6 +1,7 @@
 package com.pocketpal
 
 import android.app.Application
+import android.content.Context
 import android.system.Os
 import com.facebook.react.PackageList
 import com.facebook.react.ReactApplication
@@ -20,7 +21,7 @@ import com.pocketpal.speech.SpeechPlaybackPackage
 
 class MainApplication : Application(), ReactApplication {
 
-  override val reactNativeHost: ReactNativeHost =
+  override val reactNativeHost: ReactNativeHost by lazy {
       object : DefaultReactNativeHost(this@MainApplication) {
         override fun getPackages(): List<ReactPackage> =
             PackageList(this).packages.apply {
@@ -43,12 +44,19 @@ class MainApplication : Application(), ReactApplication {
         override val isNewArchEnabled: Boolean = BuildConfig.IS_NEW_ARCHITECTURE_ENABLED
         override val isHermesEnabled: Boolean = BuildConfig.IS_HERMES_ENABLED
       }
+  }
 
   override val reactHost: ReactHost
     get() = getDefaultReactHost(applicationContext, reactNativeHost)
 
+  override fun attachBaseContext(base: Context) {
+    super.attachBaseContext(base)
+    StartupDiagnostics.install(this)
+  }
+
   override fun onCreate() {
     super.onCreate()
+    if (StartupDiagnostics.isDiagnosticsProcess(this)) return
     // Enable Adreno large buffer support on Qualcomm A7X/A8X GPUs.
     // The OpenCL backend in llama.rn self-gates on GPU family and the
     // cl_qcom_large_buffer extension — this is a no-op on non-Adreno devices.
