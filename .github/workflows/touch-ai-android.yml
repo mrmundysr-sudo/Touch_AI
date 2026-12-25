@@ -81,7 +81,14 @@ jobs:
       - uses: ./.github/actions/setup-ccache
       - name: Build standalone S26 Ultra APK
         working-directory: android
-        run: ./gradlew assembleProdRelease -PreactNativeArchitectures=arm64-v8a --no-daemon
+        run: |
+          if ./gradlew assembleProdRelease -PreactNativeArchitectures=arm64-v8a --no-daemon > android-build.log 2>&1; then
+            tail -40 android-build.log
+          else
+            result=$?
+            tail -160 android-build.log
+            exit "$result"
+          fi
       - name: Verify source-build voice/API features
         run: bash scripts/verify-plus-gate.sh android/app/build/outputs/apk/prod/release/app-prod-release.apk --ungated
       - name: Name test APK
@@ -89,6 +96,16 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: Touch-AI-Android
-          path: Touch-AI-0.1.0-arm64.apk
+          path: |
+            Touch-AI-0.1.0-arm64.apk
+            LICENSE
           if-no-files-found: error
           retention-days: 14
+      - name: Preserve native build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Touch-AI-Build-Log
+          path: android/android-build.log
+          if-no-files-found: ignore
+          retention-days: 7

@@ -48,3 +48,6 @@ Upstream publishing-workflow tests (`release-plus-mode` and `ios-llama-metal`) a
 - Android identity/source-build Babel configuration and XML parsing: passed.
 - Locale integrity and adaptation-script syntax: passed.
 - No handset or emulator execution has been performed; mocked tests do not verify actual audio/model inference.
+
+## GitHub validation
+The corrected checks workflow passed lint, type checking, all 474 unit suites (10,749 passed tests; 2 skipped), and all 310 snapshots. Coverage: 86.14% statements, 82.57% branches, 83.29% functions, 86.10% lines. Native APK compilation remains pending. Future APK artifacts include the upstream license, and native build logs are retained separately.
