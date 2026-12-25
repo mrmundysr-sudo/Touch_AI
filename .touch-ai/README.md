@@ -50,6 +50,6 @@ See [project status](docs/touch-ai/STATUS.md) and [upstream documentation](UPSTR
 
 The default APK workflow targets the Galaxy S26 Ultra with ARM64 libraries, a generic CPU fallback, and the combined accelerated backend. Application features are unchanged. The broader multi-backend Android workflow is manual-only; its initial 90-minute run exhausted the build limit while compiling/linking the additional variants. The S26 workflow verifies its native library payload and the absence of the Plus purchase gate. Models and voices remain separate downloads.
 
-## Current build blocker
+## Current build status
 
-Application checks are green: 474 suites, 10,749 tests and 310 snapshots passed; 2 tests are skipped. Native APK compilation has not completed. The broad build reached 90 minutes and the accelerated S26 build reached 60 minutes. Actions artifact storage is also full, so workflows now use a private draft-release output route with an early license-file upload preflight. The restarted CPU build was rejected before any runner steps executed; its single failure annotation must be read in the GitHub Actions UI to determine the startup cause. The connector cannot retrieve that annotation. No draft release or APK is currently available, and handset behavior remains unverified.
+The repository is now public. The CPU test retry starts successfully, and the private draft-release preflight uploaded the MIT license. Native compilation is in progress; no verified APK has been attached yet. Application checks remain green: 474 suites, 10,749 tests and 310 snapshots passed, with 2 skipped tests. The earlier startup annotation is no longer blocking this retry.

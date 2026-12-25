@@ -62,3 +62,6 @@ The initial broad native build reached its 90-minute time limit during native co
 - CPU build restarted with the draft-release preflight: failed before any steps executed. Run: https://github.com/mrmundysr-sudo/Touch_AI/actions/runs/51701134086. The job has one failure annotation and no logs. Its annotation endpoint is not exposed by the connected GitHub tool; the owner must provide the error text.
 - No APK, private draft release or device execution has been verified. Do not describe the app as finished or ready to install.
 - All application source changes and the passing checks are saved in this repository. No other repository artifacts or account billing settings were changed.
+
+## Public-repository retry
+The owner made Touch_AI public and requested another attempt. The CPU job retry now starts. Its private draft-release preflight succeeded and attached LICENSE, verifying the output route before native compilation. Draft: https://github.com/mrmundysr-sudo/Touch_AI/releases/tag/untagged-6096dae6405ae16e3e29. The APK is still compiling and is not ready to install; no handset or model/audio runtime test is claimed. The prior request for the startup annotation is no longer required for this retry.
