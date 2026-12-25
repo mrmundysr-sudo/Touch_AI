@@ -54,3 +54,11 @@ The corrected checks workflow passed lint, type checking, all 474 unit suites (1
 
 ## Native build configuration
 The initial broad native build reached its 90-minute time limit during native compilation/linking; its log contained compiler warnings and no reported source compilation error before cancellation. A focused S26 build is in progress with a generic fallback plus the combined accelerated backend, ARM64-only APK packaging, license inclusion and retained build logs. The focused workflow is now the default for application changes; the broader workflow is available manually with a larger limit. No APK or device execution has yet been verified.
+
+## Current blocker and delivery state
+- Broad native build: cancelled at its 90-minute limit during compilation/linking.
+- Accelerated S26 native build: cancelled at its 60-minute limit; its diagnostic upload failed with `Artifact storage quota has been hit`.
+- Actions artifact uploads have been replaced with private draft-release ZIP delivery, including LICENSE and README. The route is configured but not yet validated because the next job never started.
+- CPU build restarted with the draft-release preflight: failed before any steps executed. Run: https://github.com/mrmundysr-sudo/Touch_AI/actions/runs/51701134086. The job has one failure annotation and no logs. Its annotation endpoint is not exposed by the connected GitHub tool; the owner must provide the error text.
+- No APK, private draft release or device execution has been verified. Do not describe the app as finished or ready to install.
+- All application source changes and the passing checks are saved in this repository. No other repository artifacts or account billing settings were changed.

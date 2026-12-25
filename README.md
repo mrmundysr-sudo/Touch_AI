@@ -14,7 +14,7 @@ Android app ID: `com.mundymorning.touchai`. It installs separately from PocketPa
 
 ## Install a test build
 
-Open Actions → Touch AI S26 → a successful run → download the `Touch-AI-S26` artifact and extract the APK. This is a sideloadable test build signed with the upstream debug test key, not a Play Store release. Do not use this key for public production distribution. Models are downloaded separately, not bundled.
+Test ZIP packages are configured to upload to private draft releases in Touch_AI → Releases. No APK has been produced yet. A draft marked as building has no installable package until a verified ZIP asset is attached. After a successful build, download that ZIP and extract the APK. This is a sideloadable test build signed with the upstream debug test key, not a Play Store release. Do not use this key for public production distribution. Models are downloaded separately, not bundled.
 
 1. Download a compatible 4B Q4 GGUF model in Models and load it. The previously discussed community DeepSeek/Qwen model is a candidate, not a verified recommendation.
 2. Download an English Whisper model in voice settings (start with a small model).
@@ -49,3 +49,7 @@ See [project status](docs/touch-ai/STATUS.md) and [upstream documentation](UPSTR
 ## Phone-focused native build
 
 The default APK workflow targets the Galaxy S26 Ultra with ARM64 libraries, a generic CPU fallback, and the combined accelerated backend. Application features are unchanged. The broader multi-backend Android workflow is manual-only; its initial 90-minute run exhausted the build limit while compiling/linking the additional variants. The S26 workflow verifies its native library payload and the absence of the Plus purchase gate. Models and voices remain separate downloads.
+
+## Current build blocker
+
+Application checks are green: 474 suites, 10,749 tests and 310 snapshots passed; 2 tests are skipped. Native APK compilation has not completed. The broad build reached 90 minutes and the accelerated S26 build reached 60 minutes. Actions artifact storage is also full, so workflows now use a private draft-release output route with an early license-file upload preflight. The restarted CPU build was rejected before any runner steps executed; its single failure annotation must be read in the GitHub Actions UI to determine the startup cause. The connector cannot retrieve that annotation. No draft release or APK is currently available, and handset behavior remains unverified.
