@@ -1,0 +1,98 @@
+name: Touch AI S26
+
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/touch-ai-s26.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: touch-ai-s26-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      PLUS_STORE_GATE: 'false'
+      ORG_GRADLE_PROJECT_rnllamaBuildFromSource: 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free space for native build
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android/sdk/system-images
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: npm install --global yarn@1.22.22
+      - run: cp .env.example .env
+      - run: yarn install --frozen-lockfile --non-interactive
+      - name: Restore native Markdown assets
+        run: INIT_CWD="$GITHUB_WORKSPACE" node node_modules/react-native-enriched-markdown/postinstall.mjs
+      - name: Set native backend variants
+        run: echo "ORG_GRADLE_PROJECT_rnllamaVariants=rnllama,rnllama_v8_2_dotprod_i8mm_hexagon_opencl" >> "$GITHUB_ENV"
+      - uses: ./.github/actions/setup-hexagon-sdk
+      - uses: ./.github/actions/setup-ccache
+      - name: Select the S26 ABI
+        run: |
+          python3 - <<'PYCODE'
+          from pathlib import Path
+          path = Path('android/app/build.gradle')
+          text = path.read_text()
+          old = 'abiFilters "arm64-v8a", "x86_64"'
+          if old not in text:
+              raise SystemExit('Expected upstream ABI configuration missing')
+          path.write_text(text.replace(old, 'abiFilters "arm64-v8a"'))
+          PYCODE
+      - name: Build standalone S26 Ultra APK
+        working-directory: android
+        run: |
+          if ./gradlew assembleProdRelease -PreactNativeArchitectures=arm64-v8a --no-daemon > android-build.log 2>&1; then
+            tail -40 android-build.log
+          else
+            result=$?
+            tail -160 android-build.log
+            exit "$result"
+          fi
+      - name: Verify source-build voice/API features
+        run: bash scripts/verify-plus-gate.sh android/app/build/outputs/apk/prod/release/app-prod-release.apk --ungated
+      - name: Verify ARM64 fallback and accelerator libraries
+        run: |
+          python3 - <<'PYCODE'
+          from zipfile import ZipFile
+          path = 'android/app/build/outputs/apk/prod/release/app-prod-release.apk'
+          required = {'librnllama.so', 'librnllama_jni.so', 'librnllama_v8_2_dotprod_i8mm_hexagon_opencl.so', 'librnllama_jni_v8_2_dotprod_i8mm_hexagon_opencl.so'}
+          with ZipFile(path) as apk:
+              names = set(apk.namelist())
+              missing = {f'lib/arm64-v8a/{name}' for name in required} - names
+              if missing:
+                  raise SystemExit(f'Missing native libraries: {missing}')
+              if any(name.startswith('lib/') and not name.startswith('lib/arm64-v8a/') for name in names):
+                  raise SystemExit('Unexpected non-ARM64 library in S26 package')
+          print('ARM64 generic fallback and accelerator payload present.')
+          PYCODE
+      - name: Name test APK
+        run: cp android/app/build/outputs/apk/prod/release/app-prod-release.apk Touch-AI-0.1.0-S26.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Touch-AI-S26
+          path: |
+            Touch-AI-0.1.0-S26.apk
+            LICENSE
+          if-no-files-found: error
+          retention-days: 14
+      - name: Preserve native build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Touch-AI-S26-Build-Log
+          path: android/android-build.log
+          if-no-files-found: ignore
+          retention-days: 7

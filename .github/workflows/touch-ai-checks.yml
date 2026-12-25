@@ -2,6 +2,7 @@ name: Touch AI Checks
 on:
   push:
     branches: [main]
+    paths-ignore: ['.github/workflows/**', 'docs/**', '*.md', '.touch-ai/**']
   workflow_dispatch:
 permissions:
   contents: read
