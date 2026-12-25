@@ -1,0 +1,82 @@
+name: Private test release
+description: Prepare a private draft and attach verified test packages and logs.
+inputs:
+  phase:
+    required: true
+    description: prepare, upload, or log
+  profile:
+    required: true
+    description: Build profile label
+  apk:
+    required: false
+    default: ''
+    description: Verified APK path
+  token:
+    required: true
+    description: Repository-scoped token with contents write permission
+runs:
+  using: composite
+  steps:
+    - name: Prepare private draft and verify asset upload
+      if: ${{ inputs.phase == 'prepare' }}
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        PROFILE: ${{ inputs.profile }}
+      run: |
+        set -euo pipefail
+        tag="touch-ai-test-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+        source_sha=$(git rev-parse HEAD)
+        cat > "$RUNNER_TEMP/touch-ai-pending.md" <<'NOTES'
+        Private test build in progress. The APK is not attached yet.
+        A verified ZIP package will be attached after compilation and package checks.
+        Models and voices are downloaded separately.
+        NOTES
+        gh release create "$tag" LICENSE --repo "$GITHUB_REPOSITORY" --draft --latest=false --target "$source_sha" --title "Touch AI 0.1.0 - $PROFILE" --notes-file "$RUNNER_TEMP/touch-ai-pending.md"
+        echo "TOUCH_AI_RELEASE_TAG=$tag" >> "$GITHUB_ENV"
+        gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json url --jq .url >> "$GITHUB_STEP_SUMMARY"
+    - name: Attach verified test package
+      if: ${{ inputs.phase == 'upload' }}
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        APK_PATH: ${{ inputs.apk }}
+      run: |
+        set -euo pipefail
+        test -n "${TOUCH_AI_RELEASE_TAG:-}"
+        test -f "$APK_PATH"
+        python3 - <<'PY'
+        import os
+        from pathlib import Path
+        from zipfile import ZipFile, ZIP_STORED
+        apk = Path(os.environ['APK_PATH'])
+        package = apk.with_suffix('.zip')
+        with ZipFile(package, 'w', compression=ZIP_STORED) as archive:
+            for path in (apk, Path('LICENSE'), Path('README.md')):
+                archive.write(path, arcname=path.name)
+        print(f'Packaged {package.name}: {package.stat().st_size} bytes')
+        PY
+        package="${APK_PATH%.apk}.zip"
+        gh release upload "$TOUCH_AI_RELEASE_TAG" "$package" --repo "$GITHUB_REPOSITORY"
+        cat > "$RUNNER_TEMP/touch-ai-ready.md" <<'NOTES'
+        Private Android test package. Compilation, source-build feature gate and native-library checks passed.
+        Download the ZIP asset, extract it, and install the APK on the S26 Ultra.
+        Models and voices are separate downloads. The build profile is shown in the title.
+        Includes local chat/coding assistance, Whisper support, neural voices, hands-free conversation and local API support.
+        Device-level model inference and audio behavior still need testing. This is a test-signed build.
+        PocketPal copyright and MIT license are included in the package. Touch Reader custom voice import is not implemented.
+        NOTES
+        gh release edit "$TOUCH_AI_RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --draft --notes-file "$RUNNER_TEMP/touch-ai-ready.md"
+        gh release view "$TOUCH_AI_RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json url --jq .url >> "$GITHUB_STEP_SUMMARY"
+    - name: Retain native build diagnostics
+      if: ${{ inputs.phase == 'log' }}
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+      run: |
+        set -euo pipefail
+        if [ -z "${TOUCH_AI_RELEASE_TAG:-}" ] || [ ! -f android/android-build.log ]; then
+          exit 0
+        fi
+        tail -160 android/android-build.log
+        gh release upload "$TOUCH_AI_RELEASE_TAG" android/android-build.log --repo "$GITHUB_REPOSITORY"

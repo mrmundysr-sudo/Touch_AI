@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: touch-ai-android-${{ github.ref }}
@@ -51,8 +51,15 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ needs.initialize.outputs.source_sha }}
+          persist-credentials: false
       - name: Free space for native build
         run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android/sdk/system-images
+      - name: Prepare private test download
+        uses: ./.github/actions/test-release
+        with:
+          phase: prepare
+          profile: Broad Android
+          token: ${{ github.token }}
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
@@ -83,19 +90,18 @@ jobs:
         run: bash scripts/verify-plus-gate.sh android/app/build/outputs/apk/prod/release/app-prod-release.apk --ungated
       - name: Name test APK
         run: cp android/app/build/outputs/apk/prod/release/app-prod-release.apk Touch-AI-0.1.0-arm64.apk
-      - uses: actions/upload-artifact@v4
+      - name: Attach verified private test package
+        uses: ./.github/actions/test-release
         with:
-          name: Touch-AI-Android
-          path: |
-            Touch-AI-0.1.0-arm64.apk
-            LICENSE
-          if-no-files-found: error
-          retention-days: 14
+          phase: upload
+          profile: Broad Android
+          apk: Touch-AI-0.1.0-arm64.apk
+          token: ${{ github.token }}
       - name: Preserve native build log
         if: always()
-        uses: actions/upload-artifact@v4
+        continue-on-error: true
+        uses: ./.github/actions/test-release
         with:
-          name: Touch-AI-Build-Log
-          path: android/android-build.log
-          if-no-files-found: ignore
-          retention-days: 7
+          phase: log
+          profile: Broad Android
+          token: ${{ github.token }}
